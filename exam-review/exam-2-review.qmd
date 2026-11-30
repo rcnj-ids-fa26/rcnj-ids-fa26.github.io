@@ -454,6 +454,12 @@ options(
 In this part, we fit a model predicting `score` from `runtime` and name it `score_runtime_fit`.
 
 ```{r}
+#| include: false
+movies <- movies |>
+  mutate(runtime = parse_number(runtime))
+```
+
+```{r}
 #| echo: true
 score_runtime_fit <- linear_reg() |>
   fit(score ~ runtime, data = movies)
@@ -467,7 +473,6 @@ score_runtime_fit <- linear_reg() |>
 #| echo: false
 movies <- movies |>
   mutate(
-    runtime = parse_number(runtime),
     shape1 = case_when(
       name == movies_to_mark[1] ~ "circle",
       name == movies_to_mark[2] ~ "square",
