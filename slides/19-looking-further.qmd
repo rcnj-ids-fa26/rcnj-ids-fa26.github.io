@@ -1,0 +1,500 @@
+---
+title: "Looking further: Bayesian inference"
+subtitle: "Lecture 19"
+date: "2026-12-07"
+format: 
+  revealjs: 
+    output-file: 19-looking-further-slides.html
+    footer: "DATA 101 Introduction to Data Science"
+    theme: slides.scss
+    transition: fade
+    slide-number: true
+    logo: images/logo.png
+    pdf-separate-fragments: true
+    toc: false
+  html: 
+    code-link: true
+filters: 
+  - ../remove-fmt-skip.lua
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| message: false
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 24))
+library(tidyverse)
+library(tidymodels)
+library(openintro)
+library(janitor)
+```
+
+# Warm-up
+
+## Give feedback
+
+-  Please fill out the student opinion survey - closes tomorrow night
+
+## Final Presentations: Mon. 12/14 3:20pm
+
+- All the details posted in Canvas
+- 10-minute time limit; All groups members should present
+- Submit slides in Canvas by 1pm on Monday 12/14
+
+## Project reminders and tips
+
+::: incremental
+- ✅ DO suppress code and warnings in your report
+- ❌ DON'T glimpse the dataset in the report
+- ❌ DON'T use AI for any part of the project - all code and writing must be **your own**
+- ✅ DO give your project a descriptive title (i.e. **not** "DATA 101 Final Project")
+- ✅ DO write your narrative in paragraph form, using bullet points sparingly (e.g. describing variables)
+:::
+
+## Project reminders and tips (continued)
+
+::: incremental
+- ✅ DO carefully read all the project instructions - there are many details
+- ✅ DO make sure your Github repo is up-to-date and meets the requirements
+:::
+
+# Bayesian statistics
+
+## Bayes' Rule {.smaller}
+
+:::: {.columns}
+
+::: {.column width="40%"}
+![](images/19/bayes_book.avif){style="box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); border-radius: 5px;"}
+
+:::
+
+::: {.column width="60%"}
+From the [book blurb:](https://yalebooks.yale.edu/book/9780300188226/the-theory-that-would-not-die/)
+
+Bayes’ rule appears to be a straightforward, one-line theorem: **by updating our initial beliefs with objective new information, we get a new and improved belief**. To its adherents, it is an elegant statement about learning from experience. To its opponents, it is subjectivity run amok.
+:::
+
+::::
+
+# Bayes' Rule {.smaller}
+
+![](images/19/bayes-theorem.png)
+
+# Decision making, the Bayesian way
+
+## What's the chance of winning? {.smaller}
+
+::: question
+What is the probability of getting an outcome $\ge$ 4 when rolling a 6-sided die? What is the probability when rolling a 12-sided die?
+:::
+
+a) 6-sided: $\frac{3}{4}$, 12-sided: $\frac{1}{2}$
+b) 6-sided: $\frac{1}{3}$, 12-sided: $\frac{2}{3}$
+c) 6-sided: $\frac{1}{2}$, 12-sided: $\frac{3}{4}$
+d) 6-sided: $\frac{2}{3}$, 12-sided: $\frac{1}{3}$
+
+## Which die is the good die? {.smaller}
+
+::: question
+You're playing a game where you win if the die roll is $\ge$ 4. If you could get your pick, which die would you prefer to play this game with?
+:::
+
+- 6-sided
+- 12-sided
+
+## Interpretation of probability {.smaller}
+
+- Frequentist interpretation:
+  - The probability of an outcome is the proportion of times the outcome would occur if we observed the **random process** an infinite number of times.
+  - Single mainstream school until recently.
+  - What we've been using so far in this course.
+
+- Bayesian interpretation:
+  - A Bayesian interprets probability as a subjective degree of belief: For the same event, two separate people could have differing probabilities.
+  - Largely popularized by revolutionary advance in computational technology and methods during the last twenty years.
+
+## Set up {.xsmall}
+
+- I have two dice: one 6-sided, the other 12-sided.
+
+- We're going to play a game where I'm going to call them die A and die B, and you won't know which one is which.
+
+- You pick die A or B, I roll it, and I tell you if you win or not, where winning is getting a number $\ge$ 4. If you win, you get a piece of candy. If you lose, I get to keep the candy.
+
+- We'll play this multiple times with different contestants.
+
+- I will not swap die A and B at any point.
+
+- We'll record which die each contestant picks and whether they won or lost.
+
+- The ultimate goal is to come to a class consensus about whether A or B is the good die.
+
+- You get to pick how long you want to keep playing, but remember, each time you guess wrong, you lose a piece of candy (so there is a cost associated with too many tries). If you make the wrong decision, you lose all the candy.
+
+## Hypotheses and decisions {.smaller}
+
+![](images/19/hypotheses-decisions.png)
+
+**Sampling isn't free!**
+
+At each trial you risk losing pieces of candy if you lose (the die comes up $<$ 4). Too many trials means you won't have much candy left. And we won't have time for too many trials.
+
+## Participate: Initial guess {.smaller}
+
+::: question
+You have no idea if I have chosen A to be the good die (12-sided) or bad die (6-sided). Then, before we collect any data, what is your best guess for A is the good die and B is the bad die?
+:::
+
+a) P(A good, B bad) = 0.33; P(A bad, B good) = 0.67
+b) P(A good, B bad) = 0.50; P(A bad, B good) = 0.50
+c) P(A good, B bad) = 0; P(A bad, B good) = 1
+d) P(A good, B bad) = 0.25; P(A bad, B good) = 0.75
+
+## Prior probabilities {.smaller}
+
+- These are your **prior probabilities** for the two competing claims (hypotheses):
+
+  - $H_1$: A good, B bad
+  - $H_2$: A bad, B good
+
+- That is, these probabilities represent what you believe before seeing any data.
+
+- You could have conceivably made up these probabilities, but instead you have chosen to make an educated guess.
+
+# Results
+
+![](images/19/data.png)
+
+## Decision making {.smaller}
+
+::: question
+What is your decision?
+:::
+
+<br>
+
+::: question
+How did you make this decision?
+:::
+
+## Probability tree - roll 1 {.smaller}
+
+::: question
+What is the probability, based on the outcome of the {first} roll, that A is the good die (and B is the bad die)?
+:::
+
+```{r}
+#| label: draw-tree
+#| include: false
+# draw the probability tree for one roll of the picked die, highlighting the
+# observed outcome; prior is P(A good, B bad)
+draw_tree <- function(
+  outcome = c("win", "lose"),
+  die = c("A", "B"),
+  prior = 0.5
+) {
+  outcome <- match.arg(outcome)
+  die <- match.arg(die)
+  # P(roll >= 4) for the picked die under each hypothesis
+  # A good means A is 12-sided (9/12) and B is 6-sided (3/6)
+  p_win <- if (die == "A") {
+    c(good = 9 / 12, bad = 3 / 6)
+  } else {
+    c(good = 3 / 6, bad = 9 / 12)
+  }
+
+  edges <- tibble(
+    x = c(0, 0, 1, 1, 1, 1),
+    y = c(0, 0, 1.5, 1.5, -1.5, -1.5),
+    xend = c(1, 1, 2, 2, 2, 2),
+    yend = c(1.5, -1.5, 2.25, 0.75, -0.75, -2.25),
+    prob = c(
+      prior,
+      1 - prior,
+      p_win[["good"]],
+      1 - p_win[["good"]],
+      p_win[["bad"]],
+      1 - p_win[["bad"]]
+    ),
+    status = c(
+      "path",
+      "path",
+      ifelse(c("win", "lose", "win", "lose") == outcome, "observed", "other")
+    )
+  )
+  hyps <- tibble(
+    x = 1,
+    y = c(1.5, -1.5),
+    label = c("A good\nB bad", "A bad\nB good")
+  )
+  leaves <- edges |>
+    slice(3:6) |>
+    mutate(
+      label = rep(c("Win", "Lose"), 2),
+      prior = c(prior, prior, 1 - prior, 1 - prior),
+      joint = prior * prob
+    )
+
+  ggplot() +
+    geom_segment(
+      data = edges,
+      aes(x = x, y = y, xend = xend, yend = yend, color = status),
+      linewidth = 1.2
+    ) +
+    geom_label(
+      data = edges,
+      aes(
+        x = (x + xend) / 2,
+        y = (y + yend) / 2,
+        label = sprintf("%.2f", prob),
+        color = status
+      ),
+      size = 6,
+      linewidth = 0,
+      fill = "white"
+    ) +
+    geom_label(
+      data = hyps,
+      aes(x = x, y = y, label = label),
+      size = 6.5,
+      fontface = "bold",
+      lineheight = 0.9,
+      fill = "white",
+      color = "gray20"
+    ) +
+    geom_label(
+      data = leaves,
+      aes(x = xend, y = yend, label = label, color = status),
+      size = 6.5,
+      fontface = "bold",
+      fill = "white",
+      linewidth = 0
+    ) +
+    geom_text(
+      data = leaves,
+      aes(
+        x = 2.25,
+        y = yend,
+        color = status,
+        label = sprintf("%.2f × %.2f = %.3f", prior, prob, joint)
+      ),
+      hjust = 0,
+      size = 6
+    ) +
+    annotate("point", x = 0, y = 0, size = 4, color = "gray20") +
+    scale_color_manual(
+      values = c(path = "gray20", observed = "#E05A3E", other = "gray75"),
+      guide = "none"
+    ) +
+    scale_x_continuous(limits = c(-0.1, 3.3)) +
+    theme_void()
+}
+```
+
+## Probability tree - roll 1 {.smaller}
+
+**Scenario 1: A, won** 
+
+::: columns
+
+::: {.column width="60%"}
+
+```{r}
+#| label: tree-roll-1-win
+#| echo: false
+#| fig-width: 8
+#| fig-height: 6
+#| out-width: 100%
+#| fig-alt: "Probability tree for the first roll. Prior: A good (12-sided) 0.50, A bad (6-sided) 0.50. If A is good, P(win) = 0.75 and P(lose) = 0.25; if A is bad, P(win) = 0.50 and P(lose) = 0.50. The two win branches are highlighted, with joint probabilities 0.375 and 0.250."
+draw_tree("win")
+```
+
+:::
+
+::: {.column width="40%"}
+
+<br>
+
+Contestant picked A and **won**.
+
+$$
+\begin{aligned}
+&P(\text{A good} \mid \text{win}) \\
+&= \frac{P(\text{A good and win})}{P(\text{win})} \\
+&= \frac{0.375}{0.375 + 0.250} \\
+&= 0.6
+\end{aligned}
+$$
+
+::: fragment
+Winning with A makes us *more* confident that A is the good die: 0.5 $\rightarrow$ 0.6.
+:::
+
+:::
+
+:::
+
+## Probability tree - roll 1 {.smaller}
+
+**Scenario 2: A, lost** 
+
+::: columns
+
+::: {.column width="60%"}
+
+```{r}
+#| label: tree-roll-1-lose
+#| echo: false
+#| fig-width: 8
+#| fig-height: 6
+#| out-width: 100%
+#| fig-alt: "Probability tree for the first roll. Prior: A good (12-sided) 0.50, A bad (6-sided) 0.50. If A is good, P(win) = 0.75 and P(lose) = 0.25; if A is bad, P(win) = 0.50 and P(lose) = 0.50. The two lose branches are highlighted, with joint probabilities 0.125 and 0.250."
+draw_tree("lose")
+```
+
+:::
+
+::: {.column width="40%"}
+
+<br>
+
+Contestant picked A and **lost**.
+
+$$
+\begin{aligned}
+&P(\text{A good} \mid \text{lose}) \\
+&= \frac{P(\text{A good and lose})}{P(\text{lose})} \\
+&= \frac{0.125}{0.125 + 0.250} \\
+&\approx 0.333
+\end{aligned}
+$$
+
+::: fragment
+Losing with A makes us *less* confident that A is the good die: 0.5 $\rightarrow$ 0.333.
+:::
+
+:::
+
+:::
+
+## Probability tree - roll 1 {.smaller}
+
+**Scenario 3: B, won** 
+
+::: columns
+
+::: {.column width="60%"}
+
+```{r}
+#| label: tree-roll-1-b-win
+#| echo: false
+#| fig-width: 8
+#| fig-height: 6
+#| out-width: 100%
+#| fig-alt: "Probability tree for the first roll with die B. Prior: A good and B bad 0.50, A bad and B good 0.50. If A is good, B is 6-sided, so P(win) = 0.50 and P(lose) = 0.50; if A is bad, B is 12-sided, so P(win) = 0.75 and P(lose) = 0.25. The two win branches are highlighted, with joint probabilities 0.250 and 0.375."
+draw_tree("win", die = "B")
+```
+
+:::
+
+::: {.column width="40%"}
+
+<br>
+
+Contestant picked B and **won**.
+
+$$
+\begin{aligned}
+&P(\text{A good} \mid \text{win}) \\
+&= \frac{P(\text{A good and win})}{P(\text{win})} \\
+&= \frac{0.250}{0.250 + 0.375} \\
+&= 0.4
+\end{aligned}
+$$
+
+::: fragment
+Winning with B makes us *less* confident that A is the good die: 0.5 $\rightarrow$ 0.4.
+:::
+
+:::
+
+:::
+
+## Probability tree - roll 1 {.smaller}
+
+**Scenario 4: B, lost** 
+
+::: columns
+
+::: {.column width="60%"}
+
+```{r}
+#| label: tree-roll-1-b-lose
+#| echo: false
+#| fig-width: 8
+#| fig-height: 6
+#| out-width: 100%
+#| fig-alt: "Probability tree for the first roll with die B. Prior: A good and B bad 0.50, A bad and B good 0.50. If A is good, B is 6-sided, so P(win) = 0.50 and P(lose) = 0.50; if A is bad, B is 12-sided, so P(win) = 0.75 and P(lose) = 0.25. The two lose branches are highlighted, with joint probabilities 0.250 and 0.125."
+draw_tree("lose", die = "B")
+```
+
+:::
+
+::: {.column width="40%"}
+
+<br>
+
+Contestant picked B and **lost**.
+
+$$
+\begin{aligned}
+&P(\text{A good} \mid \text{lose}) \\
+&= \frac{P(\text{A good and lose})}{P(\text{lose})} \\
+&= \frac{0.250}{0.250 + 0.125} \\
+&\approx 0.667
+\end{aligned}
+$$
+
+::: fragment
+Losing with B makes us *more* confident that A is the good die: 0.5 $\rightarrow$ 0.667.
+:::
+
+:::
+
+:::
+
+## Posterior probability {.xsmall}
+
+- The probability
+
+$$ {P(A~is~good~|~outcome~of~1^{st}~roll)} $$
+
+is also called the **posterior probability**.
+
+- Posterior probability is generally defined as P(hypothesis $|$ data). It tells us the probability of a hypothesis we set forth, given the data we just observed. It depends on both the prior probability we set and the observed data.
+
+- This is different than a p-value (a Frequentist concept) which is roughly P(data $|$ hypothesis).
+
+- In the next iteration (roll) we get to take advantage of what we learned from the data.
+
+- In other words, we update our prior with our posterior.
+
+## Are you REALLY sick?
+
+{{< video https://youtu.be/M8xlOm2wPAA width="100%" height="85%" >}}
+
+## Recap: Bayesian inference {.smaller}
+
+- Takes advantage of prior information, like a previously published study or a physical model.
+
+- Naturally integrates data as you collect it, and updates your priors.
+
+- Avoids the counter-intuitive Frequentist definition of a p-value as the P(observed or more extreme outcome $|$ $H_0$ is true). Instead bases decisions on the posterior probability, P(hypothesis is true $|$ observed data).
+
+- **Watch out!** A good prior helps, a bad prior hurts, but the prior matters less the more data you have.
+
+- More advanced Bayesian techniques offer flexibility not present in Frequentist models.
+
